@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trucks-position-simulator
+  namespace: fleetman
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: position-simulator
+  template:
+    metadata:
+      labels:
+        app: position-simulator
+    spec:
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 20
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 20
+      containers:
+        - name: position-simulator
+          image: supinfo4kube/position-simulator:1.1.0
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: trucks-config
+                  key: SPRING_PROFILES_ACTIVE
+            - name: SPRING_ACTIVEMQ_BROKER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: trucks-config
+                  key: SPRING_ACTIVEMQ_BROKER_URL
+            - name: JAVA_TOOL_OPTIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: trucks-config
+                  key: JAVA_TOOL_OPTIONS
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trucks-position-simulator
+  namespace: fleetman
+spec:
+  type: ClusterIP
+  selector:
+    app: position-simulator
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

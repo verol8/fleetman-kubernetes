@@ -1,0 +1,33 @@
+# Secrets et accès au cluster
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.csr
+kubeconfig
+*.kubeconfig
+admin.conf
+.kube/
+secrets/
+*-secret.yaml
+*.secret.yaml
+join-command.txt
+kubeadm-join*.txt
+
+# Sorties locales et gros fichiers
+*.log
+*.tar
+*.tar.gz
+*.zip
+*.ova
+*.vmdk
+*.iso
+*.pcap
+
+# Mac, éditeurs
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+*.swp
